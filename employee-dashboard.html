@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Employé - GTA RP</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Dashboard Employé -->
+        <div id="employee-dashboard" class="page active">
+            <!-- Navbar -->
+            <nav class="navbar">
+                <div class="navbar-brand">
+                    <h1 id="company-name-nav">Entreprise</h1>
+                </div>
+                <div class="navbar-user">
+                    <span id="employee-name-nav">Employé</span>
+                    <button class="btn btn-secondary" id="logout-btn">Déconnexion</button>
+                </div>
+            </nav>
+
+            <!-- Contenu principal -->
+            <div class="container">
+                <!-- Tabs (seront générés dynamiquement) -->
+                <div class="tabs" id="dynamic-tabs">
+                    <button class="tab-btn active" data-tab="overview">📊 Vue d'ensemble</button>
+                    <button class="tab-btn" data-tab="add-service">➕ Ajouter un Service</button>
+                    <button class="tab-btn" data-tab="services">🧑‍💼 Mes Services</button>
+                    <button class="tab-btn" data-tab="employees">👥 Employés Connectés</button>
+                </div>
+
+                <!-- Tab: Vue d'ensemble -->
+                <div id="overview-tab" class="tab-content active">
+                    <h2>Tableau de bord</h2>
+                    
+                    <div style="margin-bottom: 20px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                        <button class="btn btn-secondary timeframe-btn active" data-days="30">1 Mois</button>
+                        <button class="btn btn-secondary timeframe-btn" data-days="15">15 Jours</button>
+                        <button class="btn btn-secondary timeframe-btn" data-days="7">7 Jours</button>
+                        <button class="btn btn-secondary timeframe-btn" data-days="3">3 Jours</button>
+                        <button class="btn btn-secondary timeframe-btn" data-days="1">1 Jour</button>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Services <span id="emp-period-label">du mois</span></h3>
+                            <p class="stat-value" id="monthly-services-count">0</p>
+                        </div>
+                        <div class="stat-card positive">
+                            <h3>Revenus <span id="emp-period-label2">du mois</span></h3>
+                            <p class="stat-value" id="monthly-revenue">0 €</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Dernier service</h3>
+                            <p class="stat-value" id="last-service-date">-</p>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(99, 102, 241, 0.05) 100%);">
+                            <h3>💵 Dernier Salaire Payé</h3>
+                            <p class="stat-value" id="last-salary-amount" style="color: #6366f1;">-</p>
+                            <small style="color: var(--text-muted); font-size: 0.85rem;" id="last-salary-date">Aucun paiement</small>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-grid" style="margin-top: 20px;">
+                        <div class="stat-card" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(99, 102, 241, 0.05) 100%);">
+                            <h3>🎯 Quota Hebdomadaire</h3>
+                            <p class="stat-value" id="weekly-quota-display">0 €</p>
+                            <div id="quota-status" style="margin-top: 8px; padding: 6px 12px; border-radius: 20px; display: inline-block; font-size: 0.85rem; font-weight: bold;"></div>
+                            <small style="color: var(--text-muted); font-size: 0.85rem; display: block; margin-top: 8px;">CA hebdo: <span id="weekly-ca-display">0 €</span></small>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, rgba(236, 72, 153, 0.1) 0%, rgba(236, 72, 153, 0.05) 100%);">
+                            <h3>💎 Prime Personnelle</h3>
+                            <p class="stat-value" id="personal-bonus-display" style="color: #ec4899;">0 €</p>
+                            <small style="color: var(--text-muted); font-size: 0.85rem;">Basée sur votre CA hebdomadaire</small>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(245, 158, 11, 0.05) 100%);">
+                            <h3>🏢 Prime Entreprise</h3>
+                            <p class="stat-value" id="company-bonus-display" style="color: #f59e0b;">0 €</p>
+                            <small style="color: var(--text-muted); font-size: 0.85rem;">Basée sur le CA hebdomadaire total</small>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(34, 197, 94, 0.05) 100%);">
+                            <h3>✨ Total Primes</h3>
+                            <p class="stat-value" id="total-bonus-display" style="color: #22c55e;">0 €</p>
+                            <small style="color: var(--text-muted); font-size: 0.85rem;">Prime perso + Prime entreprise</small>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3>Évolution de mes services</h3>
+                        <canvas id="employee-chart"></canvas>
+                    </div>
+
+                    <div class="recent-transactions">
+                        <h3>Mes services récents</h3>
+                        <div id="recent-services-list"></div>
+                    </div>
+                </div>
+
+                <!-- Tab: Ajouter un Service -->
+                <div id="add-service-tab" class="tab-content">
+                    <h2>Ajouter un service</h2>
+                    
+                    <div class="form-container" style="max-width: 600px; margin: 0 auto;">
+                        <form id="employee-service-form">
+                            <div class="form-group">
+                                <label for="emp-service-date">Date</label>
+                                <input type="date" id="emp-service-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Catégories (sélection multiple)</label>
+                                <div id="emp-service-categories-list" style="max-height: 200px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 10px; padding: 10px; background: rgba(0,0,0,0.2);">
+                                    <!-- Les catégories seront ajoutées ici -->
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="emp-service-price-predefined">Prix des catégories prédéfinies (€)</label>
+                                <input type="number" id="emp-service-price-predefined" step="0.01" readonly style="background: rgba(99, 102, 241, 0.1); font-weight: bold; font-size: 1.1rem;" value="0">
+                                <small style="color: var(--text-muted); display: block; margin-top: 5px;">Total automatique des catégories avec prix</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="emp-service-price-custom">Prix des services non définis (€)</label>
+                                <input type="number" id="emp-service-price-custom" step="0.01" style="font-weight: bold; font-size: 1.1rem;" value="0">
+                                <small style="color: var(--text-muted); display: block; margin-top: 5px;">Prix manuel pour catégories sans prix</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="emp-service-price-total">Prix Total (€)</label>
+                                <input type="number" id="emp-service-price-total" step="0.01" required readonly style="background: rgba(16, 185, 129, 0.1); font-weight: bold; font-size: 1.2rem; color: var(--success-color);" value="0">
+                                <small style="color: var(--text-muted); display: block; margin-top: 5px;">Total = Prix prédéfinis + Prix personnalisés</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="emp-service-description">Description</label>
+                                <textarea id="emp-service-description" rows="3"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Enregistrer le service</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Tab: Mes Services -->
+                <div id="services-tab" class="tab-content">
+                    <div class="toolbar">
+                        <h2>Historique de mes services</h2>
+                    </div>
+                    <div id="employee-services-list" class="transactions-table"></div>
+                </div>
+
+                <!-- Tab: Employés Connectés -->
+                <div id="employees-tab" class="tab-content">
+                    <div class="toolbar">
+                        <h2>Employés de l'entreprise</h2>
+                    </div>
+                    <div id="connected-employees-list" class="employees-grid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/database.js"></script>
+    <script src="js/themes.js"></script>
+    <script src="js/entreprise-configs.js"></script>
+    <script>
+        // Vérifier l'authentification
+        const employeeToken = sessionStorage.getItem('employeeToken');
+        const employeeId = parseInt(sessionStorage.getItem('employeeId'));
+        const entrepriseId = parseInt(sessionStorage.getItem('entrepriseId'));
+
+        if (!employeeToken || !employeeId || !entrepriseId) {
+            alert('Vous devez vous connecter d\'abord');
+            window.location.href = 'employee-register.html';
+        }
+
+        // db est déjà déclaré dans database.js
+        let currentEmployee = null;
+        let currentEntreprise = null;
+        let employeeChart = null;
+        let currentEmployeeTimeframe = 30;
+
+        // Fonction helper pour convertir hex en RGB
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : { r: 99, g: 102, b: 241 }; // Fallback
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Appliquer le thème selon le type d'entreprise
+            const entreprise = db.getEntrepriseById(entrepriseId);
+            if (entreprise) {
+                const theme = getThemeForEntreprise(entreprise.type);
+                applyTheme(theme);
+                document.title = `Dashboard - ${entreprise.name}`;
+                
+                // Générer les onglets personnalisés
+                generateDynamicTabs(entreprise.type);
+            }
+            loadEmployeeData();
+            setupEventListeners();
+            updateDashboard();
+        });
+
+        function generateDynamicTabs(entrepriseType) {
+            const config = getEntrepriseConfig(entrepriseType);
+            const tabsContainer = document.getElementById('dynamic-tabs');
+            
+            if (!config || !config.tabs) return;
+            
+            tabsContainer.innerHTML = '';
+            
+            config.tabs.forEach((tab, index) => {
+                const button = document.createElement('button');
+                button.className = 'tab-btn' + (index === 0 ? ' active' : '');
+                button.dataset.tab = tab.id;
+                button.innerHTML = `${tab.icon} ${tab.label}`;
+                tabsContainer.appendChild(button);
+            });
+            
+            // Réattacher les event listeners
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+        }
+
+        function loadEmployeeData() {
+            const result = db.getEmployeeByToken(employeeToken);
+            
+            if (!result) {
+                alert('Session invalide');
+                window.location.href = 'employee-register.html';
+                return;
+            }
+
+            currentEmployee = result.employee;
+            currentEntreprise = result.entreprise;
+
+            // Mettre à jour le navbar
+            const nameElement = document.getElementById('company-name-nav');
+            nameElement.textContent = currentEntreprise.name.toUpperCase();
+            document.getElementById('employee-name-nav').textContent = `${currentEmployee.firstname} ${currentEmployee.lastname}`;
+            
+            // Vérifier s'il y a un thème personnalisé (synchronisé avec le patron)
+            const customThemes = JSON.parse(localStorage.getItem('customThemes') || '{}');
+            const customTheme = customThemes[currentEntreprise.id];
+            const theme = customTheme || getThemeForEntreprise(currentEntreprise.type);
+            
+            // Appliquer le thème
+            applyTheme(theme);
+            
+            // Vérifier s'il y a des paramètres personnalisés (synchronisé avec le patron)
+            const customSettings = JSON.parse(localStorage.getItem('customSettings') || '{}');
+            const settings = customSettings[currentEntreprise.id];
+            
+            // Appliquer la couleur, taille et police au nom
+            const nameColor = settings?.nameColor || theme.accentColor;
+            const nameSize = settings?.nameSize || 1.8;
+            const nameFont = settings?.nameFont || "Inter, 'Segoe UI', system-ui, -apple-system, sans-serif";
+            
+            nameElement.style.color = nameColor;
+            nameElement.style.fontSize = `${nameSize}rem`;
+            nameElement.style.fontFamily = nameFont;
+            nameElement.style.textShadow = `0 0 30px ${nameColor}80, 0 0 15px ${nameColor}60`;
+            nameElement.style.fontWeight = '900';
+            nameElement.style.letterSpacing = '2px';
+            
+            // Appliquer les couleurs personnalisées si elles existent
+            if (settings) {
+                applyCustomColors(settings);
+                // Appliquer l'image de fond si elle existe
+                if (settings.backgroundImage) {
+                    applyBackgroundImage(settings.backgroundImage, settings.backgroundOpacity || 50);
+                }
+            }
+            
+            // Mettre à jour les labels selon le type d'entreprise
+            updateLabelsForEntrepriseType(currentEntreprise.type);
+        }
+
+        function updateLabelsForEntrepriseType(entrepriseType) {
+            const config = getEntrepriseConfig(entrepriseType);
+            if (!config) return;
+            
+            // Mettre à jour les titres des sections
+            const addServiceTitle = document.querySelector('#add-service-tab h2');
+            if (addServiceTitle) {
+                addServiceTitle.textContent = config.terminology.addService;
+            }
+            
+            const recentServicesTitle = document.querySelector('.recent-transactions h3');
+            if (recentServicesTitle) {
+                recentServicesTitle.textContent = config.terminology.servicesList;
+            }
+            
+            const myServicesTitle = document.querySelector('#services-tab h2');
+            if (myServicesTitle) {
+                myServicesTitle.textContent = config.terminology.services;
+            }
+        }
+
+        function setupEventListeners() {
+            // Déconnexion
+            document.getElementById('logout-btn').addEventListener('click', function() {
+                sessionStorage.clear();
+                window.location.href = 'employee-register.html?token=' + employeeToken;
+            });
+
+            // Tabs
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // Filtres de période
+            document.querySelectorAll('.timeframe-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentEmployeeTimeframe = parseInt(btn.dataset.days);
+                    document.querySelectorAll('.timeframe-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    const labels = {
+                        1: 'du jour',
+                        3: 'des 3 jours',
+                        7: 'des 7 jours',
+                        15: 'des 15 jours',
+                        30: 'du mois'
+                    };
+                    const label = labels[currentEmployeeTimeframe] || 'de la période';
+                    document.getElementById('emp-period-label').textContent = label;
+                    document.getElementById('emp-period-label2').textContent = label;
+                    
+                    updateDashboard();
+                });
+            });
+
+            // Formulaire d'ajout de service
+            document.getElementById('employee-service-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Récupérer les catégories sélectionnées
+                const selectedCheckboxes = document.querySelectorAll('.emp-service-category-checkbox:checked');
+                
+                if (selectedCheckboxes.length === 0) {
+                    alert('Veuillez sélectionner au moins une catégorie');
+                    return;
+                }
+                
+                const selectedCategories = Array.from(selectedCheckboxes).map(cb => cb.dataset.category);
+                const categoryString = selectedCategories.join(', ');
+                
+                const totalPrice = parseFloat(document.getElementById('emp-service-price-total').value) || 0;
+                
+                if (totalPrice <= 0) {
+                    alert('Le prix total doit être supérieur à 0');
+                    return;
+                }
+                
+                const serviceData = {
+                    date: document.getElementById('emp-service-date').value,
+                    category: categoryString,
+                    categories: selectedCategories,
+                    price: totalPrice,
+                    description: document.getElementById('emp-service-description').value,
+                    employeeId: employeeId,  // Ajouter l'ID de l'employé
+                    employeeName: `${currentEmployee.firstname} ${currentEmployee.lastname}`
+                };
+
+                // Ajouter le service normalement (affecte la comptabilité de l'entreprise)
+                db.addService(entrepriseId, serviceData);
+                
+                // Réinitialiser le formulaire
+                this.reset();
+                document.getElementById('emp-service-date').valueAsDate = new Date();
+                document.getElementById('emp-service-price-predefined').value = '0.00';
+                document.getElementById('emp-service-price-custom').value = '0.00';
+                document.getElementById('emp-service-price-total').value = '0.00';
+                loadServiceCategories(); // Recharger pour décocher toutes les catégories
+                
+                // Afficher une notification
+                alert('Service enregistré avec succès!');
+                
+                // Retourner à l'onglet aperçu
+                switchTab('overview');
+            });
+        }
+
+        function switchTab(tabName) {
+            console.log('Switch to tab:', tabName);
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            const selectedBtn = document.querySelector(`[data-tab="${tabName}"]`);
+            const selectedTab = document.getElementById(`${tabName}-tab`);
+            
+            console.log('Selected button:', selectedBtn);
+            console.log('Selected tab:', selectedTab);
+            
+            if (selectedBtn) selectedBtn.classList.add('active');
+            if (selectedTab) selectedTab.classList.add('active');
+            
+            if (tabName === 'services') {
+                loadEmployeeServices();
+            } else if (tabName === 'employees') {
+                loadConnectedEmployees();
+            } else if (tabName === 'overview') {
+                updateDashboard();
+            } else if (tabName === 'add-service') {
+                loadServiceCategories();
+            }
+        }
+
+        function loadServiceCategories() {
+            const categories = db.getAllCategories(entrepriseId);
+            const container = document.getElementById('emp-service-categories-list');
+            
+            container.innerHTML = '';
+            document.getElementById('emp-service-price-predefined').value = '0.00';
+            document.getElementById('emp-service-price-custom').value = '0.00';
+            document.getElementById('emp-service-price-total').value = '0.00';
+            
+            // Écouter les changements sur le prix personnalisé
+            const customInput = document.getElementById('emp-service-price-custom');
+            customInput.removeEventListener('input', updateEmployeeTotalPrice);
+            customInput.addEventListener('input', updateEmployeeTotalPrice);
+            
+            if (!categories.service || categories.service.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: 20px;">Aucune catégorie de service disponible</p>';
+            } else {
+                categories.service.forEach((cat, index) => {
+                    const catName = typeof cat === 'string' ? cat : cat.name;
+                    const catPrice = typeof cat === 'string' ? 0 : (cat.price || 0);
+                    
+                    const checkboxDiv = document.createElement('div');
+                    checkboxDiv.style.cssText = 'padding: 10px; margin-bottom: 8px; background: rgba(99, 102, 241, 0.05); border: 1px solid var(--border-color); border-radius: 8px; display: flex; align-items: center; justify-content: space-between; transition: all 0.3s ease;';
+                    
+                    checkboxDiv.innerHTML = `
+                        <label style="display: flex; align-items: center; cursor: pointer; flex: 1;">
+                            <input type="checkbox" class="emp-service-category-checkbox" data-category="${catName}" data-price="${catPrice}" 
+                                   style="margin-right: 10px; width: 18px; height: 18px; cursor: pointer;"
+                                   onchange="updateEmployeeServicePrice()">
+                            <span style="color: white; font-weight: 500;">${catName}</span>
+                        </label>
+                        <span style="color: var(--success-color); font-weight: 600; font-size: 1.05rem;">${catPrice > 0 ? '+' + catPrice.toFixed(2) + ' €' : 'Prix libre'}</span>
+                    `;
+                    
+                    checkboxDiv.addEventListener('mouseenter', () => {
+                        checkboxDiv.style.background = 'rgba(99, 102, 241, 0.15)';
+                        checkboxDiv.style.borderColor = 'var(--primary-color)';
+                    });
+                    
+                    checkboxDiv.addEventListener('mouseleave', () => {
+                        checkboxDiv.style.background = 'rgba(99, 102, 241, 0.05)';
+                        checkboxDiv.style.borderColor = 'var(--border-color)';
+                    });
+                    
+                    container.appendChild(checkboxDiv);
+                });
+            }
+            
+            // Pré-remplir la date d'aujourd'hui
+            document.getElementById('emp-service-date').valueAsDate = new Date();
+        }
+        
+        function updateEmployeeServicePrice() {
+            const checkboxes = document.querySelectorAll('.emp-service-category-checkbox:checked');
+            const predefinedInput = document.getElementById('emp-service-price-predefined');
+            const customInput = document.getElementById('emp-service-price-custom');
+            const totalInput = document.getElementById('emp-service-price-total');
+            
+            let predefinedTotal = 0;
+            
+            checkboxes.forEach(cb => {
+                const price = parseFloat(cb.dataset.price) || 0;
+                predefinedTotal += price;
+            });
+            
+            predefinedInput.value = predefinedTotal.toFixed(2);
+            
+            // Calculer le total
+            const customPrice = parseFloat(customInput.value) || 0;
+            const total = predefinedTotal + customPrice;
+            totalInput.value = total.toFixed(2);
+        }
+        
+        function updateEmployeeTotalPrice() {
+            const predefinedPrice = parseFloat(document.getElementById('emp-service-price-predefined').value) || 0;
+            const customPrice = parseFloat(document.getElementById('emp-service-price-custom').value) || 0;
+            const total = predefinedPrice + customPrice;
+            document.getElementById('emp-service-price-total').value = total.toFixed(2);
+        }
+
+        function applyCustomColors(settings) {
+            if (!settings) return;
+
+            // Appliquer la couleur des onglets actifs
+            if (settings.tabColor) {
+                const style = document.createElement('style');
+                style.id = 'custom-tab-style';
+                const existingStyle = document.getElementById('custom-tab-style');
+                if (existingStyle) existingStyle.remove();
+                
+                style.textContent = `
+                    .tab-btn.active {
+                        background: ${settings.tabColor} !important;
+                        border-bottom: 3px solid ${settings.tabColor} !important;
+                        box-shadow: 0 0 20px ${settings.tabColor}80 !important;
+                    }
+                    .tab-btn.active::before {
+                        background: ${settings.tabColor}40 !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            // Appliquer la couleur des bordures
+            if (settings.borderColor) {
+                const style = document.createElement('style');
+                style.id = 'custom-border-style';
+                const existingStyle = document.getElementById('custom-border-style');
+                if (existingStyle) existingStyle.remove();
+                
+                style.textContent = `
+                    .stat-card, .categories-list, .form-group input, 
+                    .form-group select, .form-group textarea {
+                        border-color: ${settings.borderColor} !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            // Appliquer la couleur des boutons
+            if (settings.buttonColor) {
+                const style = document.createElement('style');
+                style.id = 'custom-button-style';
+                const existingStyle = document.getElementById('custom-button-style');
+                if (existingStyle) existingStyle.remove();
+                
+                style.textContent = `
+                    .btn-primary {
+                        background: linear-gradient(135deg, ${settings.buttonColor} 0%, ${settings.buttonColor}CC 100%) !important;
+                        box-shadow: 0 4px 15px ${settings.buttonColor}40, 0 0 20px ${settings.buttonColor}30 !important;
+                    }
+                    .btn-primary:hover {
+                        background: linear-gradient(135deg, ${settings.buttonColor}EE 0%, ${settings.buttonColor}BB 100%) !important;
+                        box-shadow: 0 6px 20px ${settings.buttonColor}60, 0 0 30px ${settings.buttonColor}50 !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            // Appliquer la couleur des formulaires
+            if (settings.formColor) {
+                const style = document.createElement('style');
+                style.id = 'custom-form-style';
+                const existingStyle = document.getElementById('custom-form-style');
+                if (existingStyle) existingStyle.remove();
+                
+                style.textContent = `
+                    .form-group input, .form-group select, .form-group textarea {
+                        background: ${settings.formColor}20 !important;
+                        border: 2px solid ${settings.formColor}40 !important;
+                    }
+                    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+                        border-color: ${settings.formColor} !important;
+                        box-shadow: 0 0 15px ${settings.formColor}60 !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            // Appliquer la couleur des titres
+            if (settings.titleColor) {
+                const style = document.createElement('style');
+                style.id = 'custom-title-style';
+                const existingStyle = document.getElementById('custom-title-style');
+                if (existingStyle) existingStyle.remove();
+                
+                style.textContent = `
+                    .tab-content h2, .tab-content h3 {
+                        color: ${settings.titleColor} !important;
+                        text-shadow: 0 0 20px ${settings.titleColor}80 !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            // Appliquer la couleur des en-têtes (titres des cartes)
+            if (settings.headerTextColor) {
+                const style = document.createElement('style');
+                style.id = 'custom-header-text-style';
+                const existingStyle = document.getElementById('custom-header-text-style');
+                if (existingStyle) existingStyle.remove();
+                
+                style.textContent = `
+                    .stat-card h3, .recent-transactions h3, .toolbar h2 {
+                        color: ${settings.headerTextColor} !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            // Appliquer la couleur du texte général
+            if (settings.generalTextColor) {
+                const style = document.createElement('style');
+                style.id = 'custom-general-text-style';
+                const existingStyle = document.getElementById('custom-general-text-style');
+                if (existingStyle) existingStyle.remove();
+                
+                style.textContent = `
+                    body, p, span, label, input, select, textarea, button, 
+                    .stat-value, .service-item, .employee-item {
+                        color: ${settings.generalTextColor} !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            // Appliquer la couleur des encadrements (graphiques, listes, etc.)
+            if (settings.containerBorderColor) {
+                const style = document.createElement('style');
+                style.id = 'custom-container-border-style';
+                const existingStyle = document.getElementById('custom-container-border-style');
+                if (existingStyle) existingStyle.remove();
+                
+                style.textContent = `
+                    .chart-container, .recent-transactions, .toolbar {
+                        border: 2px solid ${settings.containerBorderColor} !important;
+                        box-shadow: 0 0 20px ${settings.containerBorderColor}40 !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            // Appliquer la couleur des encadrements dans les modaux
+            if (settings.modalBorderColor) {
+                const style = document.createElement('style');
+                style.id = 'custom-modal-border-style';
+                const existingStyle = document.getElementById('custom-modal-border-style');
+                if (existingStyle) existingStyle.remove();
+                
+                style.textContent = `
+                    .modal-content .form-group input[type="color"],
+                    .modal-content .settings-section {
+                        border-color: ${settings.modalBorderColor} !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        function applyBackgroundImage(imageUrl, opacity) {
+            const employeeDashboard = document.getElementById('employee-dashboard');
+            if (!employeeDashboard) return;
+
+            if (imageUrl && imageUrl.trim() !== '') {
+                const opacityValue = opacity / 100;
+                
+                // Créer ou mettre à jour l'image de fond fixe
+                let bgContainer = employeeDashboard.querySelector('.custom-bg-container');
+                if (!bgContainer) {
+                    bgContainer = document.createElement('div');
+                    bgContainer.className = 'custom-bg-container';
+                    employeeDashboard.insertBefore(bgContainer, employeeDashboard.firstChild);
+                }
+                bgContainer.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100vw;
+                    height: 100vh;
+                    background-image: url('${imageUrl}');
+                    background-size: cover;
+                    background-position: center center;
+                    background-repeat: no-repeat;
+                    background-attachment: fixed;
+                    z-index: -2;
+                `;
+                
+                // Créer ou mettre à jour l'overlay d'opacité
+                let overlay = employeeDashboard.querySelector('.custom-bg-overlay');
+                if (!overlay) {
+                    overlay = document.createElement('div');
+                    overlay.className = 'custom-bg-overlay';
+                    employeeDashboard.insertBefore(overlay, employeeDashboard.firstChild);
+                }
+                overlay.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100vw;
+                    height: 100vh;
+                    background: rgba(0, 0, 0, ${1 - opacityValue});
+                    pointer-events: none;
+                    z-index: -1;
+                `;
+            } else {
+                // Supprimer les éléments d'image de fond
+                const bgContainer = employeeDashboard.querySelector('.custom-bg-container');
+                if (bgContainer) bgContainer.remove();
+                const overlay = employeeDashboard.querySelector('.custom-bg-overlay');
+                if (overlay) overlay.remove();
+            }
+        }
+
+        function updateDashboard() {
+            const allServices = db.getServices(entrepriseId);
+            const myServices = allServices.filter(s => s.employeeId === employeeId);
+            
+            // Filtrer les services selon la période sélectionnée
+            const now = new Date();
+            const startDate = new Date(now.getTime() - (currentEmployeeTimeframe * 24 * 60 * 60 * 1000));
+            
+            const filteredServices = myServices.filter(s => {
+                const serviceDate = new Date(s.date);
+                return serviceDate >= startDate;
+            });
+
+            // Stats
+            document.getElementById('monthly-services-count').textContent = filteredServices.length;
+            
+            const periodRevenue = filteredServices.reduce((sum, s) => sum + parseFloat(s.price), 0);
+            document.getElementById('monthly-revenue').textContent = periodRevenue.toFixed(2) + ' €';
+            
+            // Afficher les informations de l'employé
+            const employeeData = db.getEmployeeByToken(employeeToken);
+            if (employeeData && employeeData.employee) {
+                // Afficher le dernier salaire payé
+                const lastSalaryAmount = employeeData.employee.lastSalaryAmount || 0;
+                const lastSalaryDate = employeeData.employee.lastSalaryDate;
+                
+                if (lastSalaryAmount > 0 && lastSalaryDate) {
+                    document.getElementById('last-salary-amount').textContent = lastSalaryAmount.toFixed(2) + ' €';
+                    const dateObj = new Date(lastSalaryDate);
+                    document.getElementById('last-salary-date').textContent = dateObj.toLocaleDateString('fr-FR');
+                } else {
+                    document.getElementById('last-salary-amount').textContent = '-';
+                    document.getElementById('last-salary-date').textContent = 'Aucun paiement';
+                }
+                
+                // Afficher le quota hebdomadaire
+                const weeklyQuota = employeeData.employee.weeklyQuota || 0;
+                document.getElementById('weekly-quota-display').textContent = weeklyQuota.toFixed(2) + ' €';
+                
+                // Calculer et afficher les primes
+                const bonuses = db.calculateEmployeeBonuses(entrepriseId, employeeId);
+                const weeklyCA = bonuses.weeklyCA || 0;
+                
+                // Afficher le CA hebdomadaire
+                document.getElementById('weekly-ca-display').textContent = weeklyCA.toFixed(2) + ' €';
+                
+                // Afficher le statut du quota
+                const quotaStatus = document.getElementById('quota-status');
+                if (weeklyQuota > 0) {
+                    if (bonuses.quotaExceeded) {
+                        quotaStatus.textContent = '✓ Quota dépassé - Primes activées';
+                        quotaStatus.style.background = 'rgba(16, 185, 129, 0.2)';
+                        quotaStatus.style.color = '#10b981';
+                    } else {
+                        const remaining = weeklyQuota - weeklyCA;
+                        quotaStatus.textContent = `✗ Reste ${remaining.toFixed(2)} € pour activer les primes`;
+                        quotaStatus.style.background = 'rgba(239, 68, 68, 0.2)';
+                        quotaStatus.style.color = '#ef4444';
+                    }
+                } else {
+                    quotaStatus.textContent = 'Aucun quota défini';
+                    quotaStatus.style.background = 'rgba(156, 163, 175, 0.2)';
+                    quotaStatus.style.color = '#9ca3af';
+                }
+                
+                document.getElementById('personal-bonus-display').textContent = bonuses.personalBonus.toFixed(2) + ' €';
+                document.getElementById('company-bonus-display').textContent = bonuses.companyBonus.toFixed(2) + ' €';
+                document.getElementById('total-bonus-display').textContent = bonuses.total.toFixed(2) + ' €';
+            }
+            
+            if (myServices.length > 0) {
+                const lastService = myServices.sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+                const lastDate = new Date(lastService.date).toLocaleDateString('fr-FR');
+                document.getElementById('last-service-date').textContent = lastDate;
+            }
+
+            // Services récents
+            const recentServices = myServices.slice(0, 5);
+            const recentList = document.getElementById('recent-services-list');
+            recentList.innerHTML = '';
+
+            if (recentServices.length === 0) {
+                recentList.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Aucun service enregistré</p>';
+            } else {
+                recentServices.forEach(service => {
+                    const item = document.createElement('div');
+                    item.className = 'transaction-item';
+                    item.innerHTML = `
+                        <div class="transaction-date">${new Date(service.date).toLocaleDateString('fr-FR')}</div>
+                        <div class="transaction-description">
+                            <strong>${service.category}</strong><br>
+                            <small>${service.description || 'Aucune description'}</small>
+                        </div>
+                        <div class="transaction-amount positive">+${parseFloat(service.price).toFixed(2)} €</div>
+                    `;
+                    recentList.appendChild(item);
+                });
+            }
+
+            // Graphique
+            updateChart();
+        }
+
+        function updateChart() {
+            const allServices = db.getServices(entrepriseId);
+            const myServices = allServices.filter(s => s.employeeId === employeeId);
+            
+            const now = new Date();
+            const data = [];
+            
+            for (let i = 5; i >= 0; i--) {
+                const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                const monthName = date.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
+                
+                const monthServices = myServices.filter(s => {
+                    const serviceDate = new Date(s.date);
+                    return serviceDate.getMonth() === date.getMonth() && 
+                           serviceDate.getFullYear() === date.getFullYear();
+                });
+                
+                const revenue = monthServices.reduce((sum, s) => sum + parseFloat(s.price), 0);
+                
+                data.push({
+                    month: monthName,
+                    revenue: revenue,
+                    count: monthServices.length
+                });
+            }
+
+            const ctx = document.getElementById('employee-chart');
+            
+            if (employeeChart) {
+                employeeChart.destroy();
+            }
+
+            // Récupérer la couleur personnalisée du graphique
+            const employeeId = getEmployeeIdFromUrl();
+            const employee = db.getEmployees(authManager.getCurrentEntrepriseId()).find(e => e.id === parseInt(employeeId));
+            const entrepriseId = authManager.getCurrentEntrepriseId();
+            const customSettings = JSON.parse(localStorage.getItem('customSettings') || '{}')[entrepriseId];
+            const chartColor = customSettings?.chartColor || '#6366f1';
+            const chartColorRgb = hexToRgb(chartColor);
+            const chartBgColor = `rgba(${chartColorRgb.r}, ${chartColorRgb.g}, ${chartColorRgb.b}, 0.1)`;
+
+            employeeChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map(d => d.month),
+                    datasets: [{
+                        label: 'Revenus générés (€)',
+                        data: data.map(d => d.revenue),
+                        borderColor: chartColor,
+                        backgroundColor: chartBgColor,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#f1f5f9' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: '#94a3b8' },
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                        },
+                        x: {
+                            ticks: { color: '#94a3b8' },
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function loadEmployeeServices() {
+            const allServices = db.getServices(entrepriseId);
+            const myServices = allServices.filter(s => s.employeeId === employeeId);
+            const container = document.getElementById('employee-services-list');
+            
+            console.log('Chargement services employé:', myServices);
+            
+            container.innerHTML = '';
+            
+            if (myServices.length === 0) {
+                container.innerHTML = '<div style="padding: 40px; text-align: center; color: var(--text-muted);"><p>Aucun service enregistré</p></div>';
+                return;
+            }
+
+            const sortedServices = myServices.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            sortedServices.forEach(service => {
+                const item = document.createElement('div');
+                item.className = 'transaction-item';
+                item.style.display = 'grid';
+                item.style.gridTemplateColumns = '120px 1fr 150px 150px';
+                item.innerHTML = `
+                    <div class="transaction-date">${new Date(service.date).toLocaleDateString('fr-FR')}</div>
+                    <div class="transaction-description">
+                        <strong>${service.category}</strong><br>
+                        <small>${service.description || 'Aucune description'}</small>
+                    </div>
+                    <div class="transaction-category">
+                        <span class="badge badge-service">${service.category}</span>
+                    </div>
+                    <div class="transaction-amount positive">+${parseFloat(service.price).toFixed(2)} €</div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function loadConnectedEmployees() {
+            const employees = db.getEmployees(entrepriseId);
+            const container = document.getElementById('connected-employees-list');
+            
+            container.innerHTML = '';
+            
+            if (employees.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 40px; color: var(--text-muted);">Aucun employé enregistré</p>';
+                return;
+            }
+
+            employees.forEach(employee => {
+                const card = document.createElement('div');
+                card.className = 'employee-info-card';
+                
+                const statusClass = employee.registered ? 'registered' : 'pending';
+                const statusText = employee.registered ? '✓ Enregistré' : '⏳ En attente';
+                const isCurrentUser = employee.id === employeeId;
+                
+                card.innerHTML = `
+                    <div class="employee-header">
+                        <h4>${employee.firstname} ${employee.lastname} ${isCurrentUser ? '(Vous)' : ''}</h4>
+                        <span class="employee-status ${statusClass}">${statusText}</span>
+                    </div>
+                    <p>📱 ${employee.phone}</p>
+                    <p>🚗 Permis: ${employee.hasLicense ? 'Oui' : 'Non'}</p>
+                `;
+                
+                if (isCurrentUser) {
+                    card.style.border = '2px solid var(--primary-color)';
+                    card.style.background = 'linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0.05) 100%)';
+                }
+                
+                container.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>

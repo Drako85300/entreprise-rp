@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestionnaire Comptabilité GTA RP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Montserrat:wght@700;900&family=Orbitron:wght@700;900&family=Oswald:wght@700&family=Poppins:wght@700;900&family=Raleway:wght@700;900&family=Roboto+Condensed:wght@700;900&family=Russo+One&family=Teko:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Page de connexion -->
+        <div id="login-page" class="page active">
+            <div class="login-container">
+                <div class="login-box">
+                    <h1>Gestionnaire de Comptabilité</h1>
+                    <h2>GTA RP - Entreprises</h2>
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label for="entreprise-select">Entreprise</label>
+                            <select id="entreprise-select" required>
+                                <option value="">Sélectionner une entreprise</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Code d'accès</label>
+                            <input type="password" id="password" placeholder="Entrez le code d'accès" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Se connecter</button>
+                        <button type="button" class="btn btn-secondary" id="admin-btn" style="margin-top: 10px; width: 100%;">👤 Administration</button>
+                    </form>
+                    <div id="login-error" class="error-message" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Admin -->
+        <div id="admin-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="close-admin-modal">&times;</span>
+                <h2>Administration - Gestion des entreprises</h2>
+                
+                <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px;">
+                    <button type="button" class="btn btn-primary" id="create-entreprise-btn" style="width: 100%;">
+                        ➕ Créer une nouvelle entreprise
+                    </button>
+                    <button type="button" class="btn btn-primary" id="change-password-btn" style="width: 100%;">
+                        🔑 Modifier le code d'accès
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal pour créer une entreprise -->
+        <div id="create-entreprise-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="close-create-entreprise-modal">&times;</span>
+                <h2>Créer une nouvelle entreprise</h2>
+                <form id="create-entreprise-form">
+                    <div class="form-group">
+                        <label for="new-entreprise-name">Nom de l'entreprise</label>
+                        <input type="text" id="new-entreprise-name" placeholder="Nom de l'entreprise" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-entreprise-type">Type d'entreprise</label>
+                        <select id="new-entreprise-type" required style="width: 100%; padding: 10px; background: #1a1a2e; border: 1px solid rgba(255,255,255,0.3); border-radius: 5px; color: white; font-size: 14px;">
+                            <option value="" style="background: #1a1a2e; color: #888;">-- Sélectionnez un type --</option>
+                            <option value="Police" style="background: #1a1a2e; color: white;">👮 Police</option>
+                            <option value="Medical" style="background: #1a1a2e; color: white;">🏥 Médical</option>
+                            <option value="Gouvernement" style="background: #1a1a2e; color: white;">🏛️ Gouvernement</option>
+                            <option value="Transport" style="background: #1a1a2e; color: white;">🚖 Transport (Taxi)</option>
+                            <option value="Garage" style="background: #1a1a2e; color: white;">🔧 Garage</option>
+                            <option value="Commerce" style="background: #1a1a2e; color: white;">🛒 Commerce</option>
+                            <option value="Restaurant" style="background: #1a1a2e; color: white;">🍽️ Restaurant</option>
+                            <option value="Ressources" style="background: #1a1a2e; color: white;">⛏️ Ressources</option>
+                            <option value="Divertissement" style="background: #1a1a2e; color: white;">🎭 Divertissement</option>
+                            <option value="Concessionnaire" style="background: #1a1a2e; color: white;">🚗 Concessionnaire</option>
+                            <option value="Criminel" style="background: #1a1a2e; color: white;">💀 Criminel</option>
+                            <option value="Autre" style="background: #1a1a2e; color: white;">💼 Autre</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-entreprise-password">Code d'accès</label>
+                        <input type="text" id="new-entreprise-password" placeholder="Code d'accès (min. 4 caractères)" required minlength="4">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-entreprise-confirm-password">Confirmer le code d'accès</label>
+                        <input type="text" id="new-entreprise-confirm-password" placeholder="Confirmer le code" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-entreprise-balance">Solde initial (€)</label>
+                        <input type="number" id="new-entreprise-balance" placeholder="0" step="0.01" value="0">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancel-create-entreprise-btn">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Créer l'entreprise</button>
+                    </div>
+                </form>
+                <div id="create-entreprise-message" style="margin-top: 15px; text-align: center; font-weight: bold;"></div>
+            </div>
+        </div>
+
+        <!-- Modal pour modifier le code d'accès -->
+        <div id="change-password-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="close-change-password-modal">&times;</span>
+                <h2>Modifier le code d'accès</h2>
+                <form id="admin-form">
+                    <div class="form-group">
+                        <label for="admin-entreprise-select">Entreprise</label>
+                        <select id="admin-entreprise-select" required>
+                            <option value="">Sélectionner une entreprise</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-new-password">Nouveau code d'accès</label>
+                        <input type="text" id="admin-new-password" placeholder="Nouveau code d'accès" required minlength="4">
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-confirm-password">Confirmer le code d'accès</label>
+                        <input type="text" id="admin-confirm-password" placeholder="Confirmer le code" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancel-change-password-btn">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Modifier le code d'accès</button>
+                    </div>
+                </form>
+                <div id="admin-message" style="margin-top: 15px; text-align: center; font-weight: bold;"></div>
+            </div>
+        </div>
+
+        <!-- Page principale de gestion -->
+        <div id="dashboard-page" class="page">
+            <nav class="navbar">
+                <div class="navbar-brand">
+                    <h1 id="entreprise-name">Comptabilité</h1>
+                </div>
+                <div class="navbar-menu">
+                    <button class="btn btn-secondary" id="logout-btn">Déconnexion</button>
+                </div>
+            </nav>
+
+            <div class="container">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="overview">📊 Vue d'ensemble</button>
+                    <button class="tab-btn" data-tab="transactions">💳 Transactions</button>
+                    <button class="tab-btn" data-tab="services">👥 Services</button>
+                    <button class="tab-btn" data-tab="reports">📄 Rapports</button>
+                    <button class="tab-btn" data-tab="settings">⚙️ Paramètres</button>
+                </div>
+
+                <!-- Vue d'ensemble -->
+                <div id="overview-tab" class="tab-content active">
+                    <div style="margin-bottom: 20px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                        <button class="btn btn-secondary timeframe-btn active" data-days="30">1 Mois</button>
+                        <button class="btn btn-secondary timeframe-btn" data-days="15">15 Jours</button>
+                        <button class="btn btn-secondary timeframe-btn" data-days="7">7 Jours</button>
+                        <button class="btn btn-secondary timeframe-btn" data-days="1">1 Jour</button>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Solde actuel</h3>
+                            <p class="stat-value" id="current-balance">0 €</p>
+                        </div>
+                        <div class="stat-card positive">
+                            <h3>Revenus <span id="period-label">du mois</span></h3>
+                            <p class="stat-value" id="monthly-income">0 €</p>
+                        </div>
+                        <div class="stat-card negative">
+                            <h3>Dépenses <span id="period-label-expense">du mois</span></h3>
+                            <p class="stat-value" id="monthly-expenses">0 €</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Bilan <span id="period-label-balance">du mois</span></h3>
+                            <p class="stat-value" id="monthly-balance">0 €</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3>Évolution <span id="chart-period-label">mensuelle</span></h3>
+                        <canvas id="monthly-chart"></canvas>
+                    </div>
+
+                    <div class="recent-transactions">
+                        <h3>Transactions récentes</h3>
+                        <div id="recent-transactions-list"></div>
+                    </div>
+                </div>
+
+                <!-- Transactions -->
+                <div id="transactions-tab" class="tab-content">
+                    <div class="toolbar">
+                        <button class="btn btn-primary" id="add-transaction-btn">
+                            <span>+</span> Nouvelle transaction
+                        </button>
+                        <div class="filters">
+                            <select id="transaction-type-filter">
+                                <option value="all">Tous types</option>
+                                <option value="income">Revenus</option>
+                                <option value="expense">Dépenses</option>
+                            </select>
+                            <input type="date" id="date-filter-start" placeholder="Date début">
+                            <input type="date" id="date-filter-end" placeholder="Date fin">
+                            <button class="btn btn-secondary" id="apply-filter-btn">Filtrer</button>
+                        </div>
+                    </div>
+                    <div id="transactions-list" class="transactions-table"></div>
+                </div>
+
+                <!-- Services -->
+                <div id="services-tab" class="tab-content">
+                    <div class="toolbar">
+                        <button class="btn btn-primary" id="add-service-btn">
+                            <span>+</span> Nouveau service
+                        </button>
+                    </div>
+                    <div id="services-list" class="transactions-table"></div>
+                </div>
+
+                <!-- Rapports -->
+                <div id="reports-tab" class="tab-content">
+                    <div class="reports-section">
+                        <h3>Générer un rapport</h3>
+                        <div class="report-options">
+                            <select id="report-type">
+                                <option value="monthly">Rapport mensuel</option>
+                                <option value="quarterly">Rapport trimestriel</option>
+                                <option value="annual">Rapport annuel</option>
+                                <option value="custom">Période personnalisée</option>
+                            </select>
+                            <input type="month" id="report-month" value="">
+                            <button class="btn btn-primary" id="generate-report-btn">Générer</button>
+                        </div>
+                        <div id="report-content"></div>
+                    </div>
+                </div>
+
+                <!-- Paramètres -->
+                <div id="settings-tab" class="tab-content">
+                    <div class="settings-section">
+                        <h3>Informations de l'entreprise</h3>
+                        <div id="entreprise-info"></div>
+                    </div>
+                    
+                    <div class="settings-section">
+                        <h3>🎨 Personnalisation du thème</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 15px;">Personnalisez les couleurs de votre dashboard</p>
+                        <button class="btn btn-primary" id="open-theme-customizer-btn" style="width: 100%; max-width: 400px;">
+                            🎨 Personnaliser les couleurs
+                        </button>
+                    </div>
+                    
+                    <div class="settings-section">
+                        <h3>Gestion</h3>
+                        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                            <button class="btn btn-primary" id="manage-categories-btn">
+                                📋 Gérer les catégories
+                            </button>
+                            <button class="btn btn-primary" id="manage-employees-btn">
+                                👥 Gestionnaire d'employés
+                            </button>
+                            <button class="btn btn-primary" id="manage-quotas-btn">
+                                🎯 Gérer les quotas
+                            </button>
+                            <button class="btn btn-primary" id="pay-employees-btn">
+                                💵 Payer les employés
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal pour ajouter une transaction -->
+        <div id="transaction-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="close-transaction-modal">&times;</span>
+                <h2>Nouvelle transaction</h2>
+                <form id="transaction-form">
+                    <div class="form-group">
+                        <label for="transaction-type">Type</label>
+                        <select id="transaction-type" required>
+                            <option value="income">Revenu</option>
+                            <option value="expense">Dépense</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="transaction-amount">Montant (€)</label>
+                        <input type="number" id="transaction-amount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="transaction-category">Catégorie</label>
+                        <select id="transaction-category" required>
+                            <option value="">Sélectionner une catégorie</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="transaction-description">Description</label>
+                        <textarea id="transaction-description" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="transaction-date">Date</label>
+                        <input type="date" id="transaction-date" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancel-transaction-btn">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal pour ajouter un service -->
+        <div id="service-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="close-service-modal">&times;</span>
+                <h2>Nouveau service</h2>
+                <form id="service-form">
+                    <div class="form-group">
+                        <label for="service-date">Date</label>
+                        <input type="date" id="service-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="service-employee">Employé</label>
+                        <select id="service-employee" required>
+                            <option value="">Sélectionner un employé</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Catégories (sélection multiple)</label>
+                        <div id="service-categories-list" style="max-height: 200px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 10px; padding: 10px; background: rgba(0,0,0,0.2);">
+                            <!-- Les catégories seront ajoutées ici -->
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="service-price-predefined">Prix des catégories prédéfinies (€)</label>
+                        <input type="number" id="service-price-predefined" step="0.01" readonly style="background: rgba(99, 102, 241, 0.1); font-weight: bold; font-size: 1.1rem;" value="0">
+                        <small style="color: var(--text-muted); display: block; margin-top: 5px;">Total automatique des catégories avec prix</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="service-price-custom">Prix des services non définis (€)</label>
+                        <input type="number" id="service-price-custom" step="0.01" style="font-weight: bold; font-size: 1.1rem;" value="0">
+                        <small style="color: var(--text-muted); display: block; margin-top: 5px;">Prix manuel pour catégories sans prix</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="service-price-total">Prix Total (€)</label>
+                        <input type="number" id="service-price-total" step="0.01" required readonly style="background: rgba(16, 185, 129, 0.1); font-weight: bold; font-size: 1.2rem; color: var(--success-color);" value="0">
+                        <small style="color: var(--text-muted); display: block; margin-top: 5px;">Total = Prix prédéfinis + Prix personnalisés</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="service-description">Description</label>
+                        <textarea id="service-description" rows="3"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancel-service-btn">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal pour gérer les employés -->
+        <div id="employees-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="close-employees-modal">&times;</span>
+                <h2>Gestionnaire d'employés</h2>
+                
+                <div class="employees-management">
+                    <div class="employees-list-section">
+                        <h3>Employés</h3>
+                        <div id="employees-list"></div>
+                    </div>
+                    
+                    <div class="employee-form-section">
+                        <h3>Ajouter un employé</h3>
+                        <form id="employee-form">
+                            <div class="form-group">
+                                <label for="employee-firstname">Prénom</label>
+                                <input type="text" id="employee-firstname" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="employee-lastname">Nom</label>
+                                <input type="text" id="employee-lastname" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="employee-phone">Numéro de téléphone</label>
+                                <input type="tel" id="employee-phone" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="employee-salary">Salaire (€)</label>
+                                <input type="number" id="employee-salary" step="0.01" min="0" value="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="employee-license">
+                                    Permis de conduire
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Enregistrer</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal pour gérer les catégories -->
+        <div id="categories-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="close-categories-modal">&times;</span>
+                <h2>Gestion des catégories</h2>
+                
+                <div class="categories-management">
+                    <div class="categories-section">
+                        <h3>Catégories de revenus</h3>
+                        <div id="income-categories-list" class="categories-list"></div>
+                        <button class="btn btn-secondary" id="add-income-category-btn">+ Ajouter revenu</button>
+                    </div>
+                    
+                    <div class="categories-section">
+                        <h3>Catégories de dépenses</h3>
+                        <div id="expense-categories-list" class="categories-list"></div>
+                        <button class="btn btn-secondary" id="add-expense-category-btn">+ Ajouter dépense</button>
+                    </div>
+                    
+                    <div class="categories-section">
+                        <h3>Catégories de services</h3>
+                        <div id="service-categories-modal-list" class="categories-list"></div>
+                        <button class="btn btn-secondary" id="add-service-category-btn">+ Ajouter service</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal pour payer les employés -->
+        <div id="pay-employees-modal" class="modal">
+            <div class="modal-content" style="max-width: 1000px;">
+                <span class="close" id="close-pay-employees-modal">&times;</span>
+                <h2>💰 Payer les employés</h2>
+                
+                <div style="display: flex; gap: 10px; margin: 20px 0; border-bottom: 2px solid var(--border-color);">
+                    <button class="tab-btn active" data-payment-tab="list" style="padding: 10px 20px; background: none; border: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.3s;">
+                        📝 Paiements en attente
+                    </button>
+                    <button class="tab-btn" data-payment-tab="history" style="padding: 10px 20px; background: none; border: none; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.3s;">
+                        📜 Historique des paiements
+                    </button>
+                </div>
+                
+                <div id="payment-list-tab" class="payment-tab-content active">
+                    <div id="pay-employees-list" style="margin: 20px 0;">
+                        <!-- Liste des employés à payer -->
+                    </div>
+                    
+                    <div style="margin-top: 20px; padding: 15px; background: rgba(99, 102, 241, 0.1); border-radius: 10px;">
+                        <p style="margin: 0; font-weight: bold; color: white;">Total à payer: <span id="total-to-pay">0.00 €</span></p>
+                    </div>
+                    
+                    <div class="form-actions" style="margin-top: 20px;">
+                        <button type="button" class="btn btn-secondary" id="cancel-pay-employees-btn">Annuler</button>
+                        <button type="button" class="btn btn-primary" id="confirm-pay-employees-btn">Confirmer le paiement</button>
+                    </div>
+                </div>
+                
+                <div id="payment-history-tab" class="payment-tab-content" style="display: none;">
+                    <div id="payment-history-list" style="margin: 20px 0;">
+                        <!-- Historique des paiements -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal pour gérer les quotas -->
+        <div id="quotas-modal" class="modal">
+            <div class="modal-content" style="max-width: 900px;">
+                <span class="close" id="close-quotas-modal">&times;</span>
+                <h2>🎯 Gérer les quotas et primes</h2>
+                
+                <div id="quotas-list" style="margin: 20px 0;">
+                    <!-- Liste des employés avec quotas -->
+                </div>
+                
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" id="cancel-quotas-btn">Fermer</button>
+                    <button type="button" class="btn btn-primary" id="save-quotas-btn">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal pour personnaliser le thème - Menu principal -->
+        <div id="theme-customizer-modal" class="modal">
+            <div class="modal-content" style="max-width: 700px;">
+                <span class="close" id="close-theme-customizer-modal">&times;</span>
+                <h2>🎨 Personnalisation du thème</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 30px;">Personnalisez l'apparence de votre dashboard</p>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                    <button class="btn btn-primary" id="open-dashboard-colors-btn" style="padding: 20px; font-size: 1.1rem; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                        <span style="font-size: 2rem;">🌈</span>
+                        <span>Couleurs du dashboard</span>
+                    </button>
+                    
+                    <button class="btn btn-primary" id="open-company-name-btn" style="padding: 20px; font-size: 1.1rem; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                        <span style="font-size: 2rem;">✨</span>
+                        <span>Nom de l'entreprise</span>
+                    </button>
+                    
+                    <button class="btn btn-primary" id="open-tabs-borders-btn" style="padding: 20px; font-size: 1.1rem; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                        <span style="font-size: 2rem;">📑</span>
+                        <span>Onglets et Bordures</span>
+                    </button>
+                    
+                    <button class="btn btn-primary" id="open-buttons-forms-btn" style="padding: 20px; font-size: 1.1rem; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                        <span style="font-size: 2rem;">🔘</span>
+                        <span>Boutons et Formulaires</span>
+                    </button>
+                    
+                    <button class="btn btn-primary" id="open-modals-titles-btn" style="padding: 20px; font-size: 1.1rem; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                        <span style="font-size: 2rem;">🪟</span>
+                        <span>Modaux et Titres</span>
+                    </button>
+                    
+                    <button class="btn btn-primary" id="open-text-colors-btn" style="padding: 20px; font-size: 1.1rem; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                        <span style="font-size: 2rem;">📝</span>
+                        <span>Couleurs du Texte</span>
+                    </button>
+                    
+                    <button class="btn btn-primary" id="open-background-image-btn" style="padding: 20px; font-size: 1.1rem; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                        <span style="font-size: 2rem;">🖼️</span>
+                        <span>Image de fond</span>
+                    </button>
+                </div>
+                
+                <div class="form-actions" style="margin-top: 30px; display: flex; gap: 15px; justify-content: center;">
+                    <button type="button" class="btn btn-secondary" id="reset-theme-btn">
+                        🔄 Réinitialiser tout
+                    </button>
+                    <button type="button" class="btn btn-primary" id="apply-all-custom-theme-btn">
+                        ✨ Appliquer tous les changements
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sous-modal: Couleurs du dashboard -->
+        <div id="dashboard-colors-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="close-dashboard-colors-modal">&times;</span>
+                <h2>🌈 Couleurs du dashboard</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 25px; margin-bottom: 35px;">
+                    <div class="form-group">
+                        <label for="custom-primary-color" style="display: block; margin-bottom: 10px; font-weight: 600;">Couleur Principale</label>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="color" id="custom-primary-color" style="width: 80px; height: 80px; border-radius: 15px; cursor: pointer; border: 3px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                            <div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px;">Couleur actuelle</div>
+                                <div id="primary-color-value" style="font-family: monospace; font-weight: 600; color: var(--text-color);">#000000</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="custom-secondary-color" style="display: block; margin-bottom: 10px; font-weight: 600;">Couleur Secondaire</label>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="color" id="custom-secondary-color" style="width: 80px; height: 80px; border-radius: 15px; cursor: pointer; border: 3px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                            <div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px;">Couleur actuelle</div>
+                                <div id="secondary-color-value" style="font-family: monospace; font-weight: 600; color: var(--text-color);">#000000</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="custom-accent-color" style="display: block; margin-bottom: 10px; font-weight: 600;">Couleur d'Accent</label>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="color" id="custom-accent-color" style="width: 80px; height: 80px; border-radius: 15px; cursor: pointer; border: 3px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                            <div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px;">Couleur actuelle</div>
+                                <div id="accent-color-value" style="font-family: monospace; font-weight: 600; color: var(--text-color);">#000000</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="custom-chart-color" style="display: block; margin-bottom: 10px; font-weight: 600;">Couleur des graphiques</label>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="color" id="custom-chart-color" style="width: 80px; height: 80px; border-radius: 15px; cursor: pointer; border: 3px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                            <div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px;">Couleur actuelle</div>
+                                <div id="chart-color-value" style="font-family: monospace; font-weight: 600; color: var(--text-color);">#000000</div>
+                            </div>
+                        </div>
+                        <small style="display: block; margin-top: 8px; color: var(--text-secondary);">Pour les lignes et traits dans les graphiques</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="custom-card-border-color" style="display: block; margin-bottom: 10px; font-weight: 600;">Couleur des bordures de cartes</label>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="color" id="custom-card-border-color" style="width: 80px; height: 80px; border-radius: 15px; cursor: pointer; border: 3px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                            <div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px;">Couleur actuelle</div>
+                                <div id="card-border-color-value" style="font-family: monospace; font-weight: 600; color: var(--text-color);">#000000</div>
+                            </div>
+                        </div>
+                        <small style="display: block; margin-top: 8px; color: var(--text-secondary);">Pour les bordures des cartes de statistiques (Solde actuel, Revenus, etc.)</small>
+                    </div>
+                </div>
+                
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('dashboard-colors-modal').style.display='none'">Fermer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sous-modal: Nom de l'entreprise -->
+        <div id="company-name-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="close-company-name-modal">&times;</span>
+                <h2>✨ Nom de l'entreprise</h2>
+                <div style="margin-bottom: 35px;">
+                    <div class="form-group">
+                        <label for="custom-name-color" style="display: block; margin-bottom: 10px; font-weight: 600;">Couleur du nom</label>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="color" id="custom-name-color" style="width: 80px; height: 80px; border-radius: 15px; cursor: pointer; border: 3px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                            <div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px;">Couleur actuelle</div>
+                                <div id="name-color-value" style="font-family: monospace; font-weight: 600; color: var(--text-color);">#000000</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label for="custom-name-size" style="display: block; margin-bottom: 10px; font-weight: 600;">Taille du nom: <span id="name-size-value">1.8</span>rem</label>
+                        <input type="range" id="custom-name-size" min="1" max="4" step="0.1" value="1.8" style="width: 100%; cursor: pointer;">
+                        <small style="display: block; margin-top: 8px; color: var(--text-secondary);">Ajustez la taille du titre (1rem = petit, 4rem = très grand)</small>
+                    </div>
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label for="custom-name-font" style="display: block; margin-bottom: 10px; font-weight: 600;">Police du nom</label>
+                        <select id="custom-name-font" style="width: 100%; padding: 12px; border-radius: 10px; background: rgba(0,0,0,0.3); border: 2px solid rgba(255,255,255,0.2); color: white; cursor: pointer;">
+                            <option value="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">Inter (par défaut)</option>
+                            <option value="'Arial Black', Arial, sans-serif">Arial Black</option>
+                            <option value="'Impact', sans-serif">Impact</option>
+                            <option value="'Bebas Neue', Impact, sans-serif">Bebas Neue</option>
+                            <option value="'Orbitron', sans-serif">Orbitron (Futuriste)</option>
+                            <option value="'Russo One', sans-serif">Russo One</option>
+                            <option value="'Montserrat', sans-serif">Montserrat</option>
+                            <option value="'Raleway', sans-serif">Raleway</option>
+                            <option value="'Poppins', sans-serif">Poppins</option>
+                            <option value="'Oswald', sans-serif">Oswald</option>
+                            <option value="'Roboto Condensed', sans-serif">Roboto Condensed</option>
+                            <option value="'Anton', sans-serif">Anton</option>
+                            <option value="'Teko', sans-serif">Teko</option>
+                        </select>
+                        <small style="display: block; margin-top: 8px; color: var(--text-secondary);">Choisissez la police pour le titre de l'entreprise</small>
+                    </div>
+                </div>
+                
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('company-name-modal').style.display='none'">Fermer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sous-modal: Onglets et Bordures -->
+        <div id="tabs-borders-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="close-tabs-borders-modal">&times;</span>
+                <h2>📑 Onglets et Bordures</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 25px; margin-bottom: 35px;">
+                    <div class="form-group">
+                        <label for="custom-tab-color" style="display: block; margin-bottom: 10px; font-weight: 600;">Couleur des onglets actifs</label>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="color" id="custom-tab-color" style="width: 80px; height: 80px; border-radius: 15px; cursor: pointer; border: 3px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                            <div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px;">Couleur actuelle</div>
+                                <div id="tab-color-value" style="font-family: monospace; font-weight: 600; color: var(--text-color);">#000000</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="custom-border-color" style="display: block; margin-bottom: 10px; font-weight: 600;">Couleur des bordures</label>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="color" id="custom-border-color" style="width: 80px; height: 80px; border-radius: 15px; cursor: pointer; border: 3px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                            <div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px;">Couleur actuelle</div>
+                                <div id="border-color-value" style="font-family: monospace; font-weight: 600; color: var(--text-color);">#000000</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="custom-container-border-color" style="display: block; margin-bottom: 10px; font-weight: 600;">Couleur des encadrements</label>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="color" id="custom-container-border-color" style="width: 80px; height: 80px; border-radius: 15px; cursor: pointer; border: 3px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                            <div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px;">Couleur actuelle</div>
+                                <div id="container-border-color-value" style="font-family: monospace; font-weight: 600; color: var(--text-color);">#000000</div>
+                            </div>
+                        </div>
+                        <small style="display: block; margin-top: 8px; color: var(--text-secondary);">Pour les encadrements des graphiques, listes de transactions, etc.</small>
+                    </div>
+                </div>
+                
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('tabs-borders-modal').style.display='none'">Fermer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sous-modal: Boutons et Formulaires -->
+        <div id="buttons-forms-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="close-buttons-forms-modal">&times;</span>
+                <h2>🔘 Boutons et Formulaires</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 25px; margin-bottom: 35px;">
+                    <div class="form-group">
+                        <label for="custom-button-color" style="display: block; margin-bottom: 10px; font-weight: 600;">Couleur des boutons</label>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="color" id="custom-button-color" style="width: 80px; height: 80px; border-radius: 15px; cursor: pointer; border: 3px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                            <div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px;">Couleur actuelle</div>
+                                <div id="button-color-value" style="font-family: monospace; font-weight: 600; color: var(--text-color);">#000000</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="custom-form-color" style="display: block; margin-bottom: 10px; font-weight: 600;">Couleur des champs de formulaire</label>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="color" id="custom-form-color" style="width: 80px; height: 80px; border-radius: 15px; cursor: pointer; border: 3px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                            <div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px;">Couleur actuelle</div>
+                                <div id="form-color-value" style="font-family: monospace; font-weight: 600; color: var(--text-color);">#000000</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('buttons-forms-modal').style.display='none'">Fermer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sous-modal: Modaux et Titres -->
+        <div id="modals-titles-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="close-modals-titles-modal">&times;</span>
+                <h2>🪟 Modaux et Titres</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 25px; margin-bottom: 35px;">
+                    <div class="form-group">
+                        <label for="custom-modal-color" style="display: block; margin-bottom: 10px; font-weight: 600;">Couleur des modaux</label>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="color" id="custom-modal-color" style="width: 80px; height: 80px; border-radius: 15px; cursor: pointer; border: 3px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                            <div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px;">Couleur actuelle</div>
+                                <div id="modal-color-value" style="font-family: monospace; font-weight: 600; color: var(--text-color);">#000000</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="custom-title-color" style="display: block; margin-bottom: 10px; font-weight: 600;">Couleur des titres</label>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="color" id="custom-title-color" style="width: 80px; height: 80px; border-radius: 15px; cursor: pointer; border: 3px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                            <div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px;">Couleur actuelle</div>
+                                <div id="title-color-value" style="font-family: monospace; font-weight: 600; color: var(--text-color);">#000000</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="custom-modal-border-color" style="display: block; margin-bottom: 10px; font-weight: 600;">Couleur des encadrements dans les modaux</label>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="color" id="custom-modal-border-color" style="width: 80px; height: 80px; border-radius: 15px; cursor: pointer; border: 3px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                            <div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px;">Couleur actuelle</div>
+                                <div id="modal-border-color-value" style="font-family: monospace; font-weight: 600; color: var(--text-color);">#000000</div>
+                            </div>
+                        </div>
+                        <small style="display: block; margin-top: 8px; color: var(--text-secondary);">Pour les encadrements gris dans les modaux de personnalisation</small>
+                    </div>
+                </div>
+                
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('modals-titles-modal').style.display='none'">Fermer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sous-modal: Couleurs du Texte -->
+        <div id="text-colors-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="close-text-colors-modal">&times;</span>
+                <h2>📝 Couleurs du Texte</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 25px; margin-bottom: 35px;">
+                    <div class="form-group">
+                        <label for="custom-header-text-color" style="display: block; margin-bottom: 10px; font-weight: 600;">Couleur des en-têtes</label>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="color" id="custom-header-text-color" style="width: 80px; height: 80px; border-radius: 15px; cursor: pointer; border: 3px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                            <div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px;">Couleur actuelle</div>
+                                <div id="header-text-color-value" style="font-family: monospace; font-weight: 600; color: var(--text-color);">#000000</div>
+                            </div>
+                        </div>
+                        <small style="display: block; margin-top: 8px; color: var(--text-secondary);">Pour les titres des cartes (ex: "Solde actuel", "Revenus du mois")</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="custom-general-text-color" style="display: block; margin-bottom: 10px; font-weight: 600;">Couleur du texte général</label>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="color" id="custom-general-text-color" style="width: 80px; height: 80px; border-radius: 15px; cursor: pointer; border: 3px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                            <div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px;">Couleur actuelle</div>
+                                <div id="general-text-color-value" style="font-family: monospace; font-weight: 600; color: var(--text-color);">#000000</div>
+                            </div>
+                        </div>
+                        <small style="display: block; margin-top: 8px; color: var(--text-secondary);">Pour tout le reste du texte dans l'application</small>
+                    </div>
+                </div>
+                
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('text-colors-modal').style.display='none'">Fermer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sous-modal: Image de fond -->
+        <div id="background-image-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="close-background-image-modal">&times;</span>
+                <h2>🖼️ Image de fond</h2>
+                <div style="margin-bottom: 35px;">
+                    <div class="form-group">
+                        <label for="custom-background-image" style="display: block; margin-bottom: 10px; font-weight: 600;">URL de l'image</label>
+                        <input type="url" id="custom-background-image" placeholder="https://exemple.com/image.jpg" style="width: 100%; padding: 12px; border-radius: 10px; background: rgba(0,0,0,0.3); border: 2px solid rgba(255,255,255,0.2); color: white;">
+                        <small style="display: block; margin-top: 8px; color: var(--text-secondary);">Laissez vide pour ne pas avoir d'image de fond</small>
+                    </div>
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label for="custom-background-opacity" style="display: block; margin-bottom: 10px; font-weight: 600;">Opacité de l'image: <span id="opacity-value">50</span>%</label>
+                        <input type="range" id="custom-background-opacity" min="0" max="100" value="50" style="width: 100%; cursor: pointer;">
+                    </div>
+                </div>
+                
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('background-image-modal').style.display='none'">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api-client.js"></script>
+    <script src="js/keep-alive.js"></script>
+    <script src="js/database-api.js"></script>
+    <script src="js/auth-api.js"></script>
+    <script src="js/themes.js"></script>
+    <script src="js/entreprise-configs.js"></script>
+    <script src="js/transactions.js"></script>
+    <script src="js/services.js"></script>
+    <script src="js/reports.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

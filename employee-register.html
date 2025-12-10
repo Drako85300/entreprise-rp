@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enregistrement Employé - GTA RP</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <style>
+        .register-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .register-box {
+            background: linear-gradient(135deg, rgba(53, 59, 77, 0.98) 0%, rgba(53, 59, 77, 0.92) 100%);
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 40px rgba(99, 102, 241, 0.2);
+            max-width: 500px;
+            width: 100%;
+            border: 2px solid var(--border-color, #4a5568);
+            backdrop-filter: blur(20px);
+        }
+
+        .register-box h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        .register-box h2 {
+            color: #cbd5e1;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+            font-weight: 400;
+        }
+
+        .company-name {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .info-box {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .info-box p {
+            color: white;
+            margin: 8px 0;
+            font-size: 0.95rem;
+        }
+
+        .info-box strong {
+            color: #818cf8;
+        }
+
+        .error-message, .success-message {
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+        }
+
+        .success-message {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid #10b981;
+            color: #6ee7b7;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-box">
+            <div id="loading-section">
+                <p class="loading">Chargement...</p>
+            </div>
+
+            <div id="login-section" style="display: none;">
+                <h1>Connexion Employé</h1>
+                <h2><span class="company-name" id="login-company-name"></span></h2>
+                
+                <div class="info-box">
+                    <p><strong>Employé :</strong> <span id="login-employee-name"></span></p>
+                </div>
+
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-password">Mot de passe</label>
+                        <input type="password" id="login-password" placeholder="Entrez votre mot de passe" required>
+                    </div>
+                    <div id="login-error" class="error-message" style="display: none;"></div>
+                    <button type="submit" class="btn btn-primary">Se connecter</button>
+                </form>
+            </div>
+
+            <div id="register-section" style="display: none;">
+                <h1>Bienvenue !</h1>
+                <h2>Vous rejoignez <span class="company-name" id="company-name"></span></h2>
+                
+                <div class="info-box">
+                    <p><strong>Prénom :</strong> <span id="employee-firstname"></span></p>
+                    <p><strong>Nom :</strong> <span id="employee-lastname"></span></p>
+                    <p><strong>Téléphone :</strong> <span id="employee-phone"></span></p>
+                    <p><strong>Permis :</strong> <span id="employee-license"></span></p>
+                </div>
+
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="password">Nouveau mot de passe</label>
+                        <input type="password" id="password" placeholder="Entrez votre mot de passe" required minlength="4">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm-password">Confirmer le mot de passe</label>
+                        <input type="password" id="confirm-password" placeholder="Confirmez votre mot de passe" required minlength="4">
+                    </div>
+                    <div id="register-error" class="error-message" style="display: none;"></div>
+                    <button type="submit" class="btn btn-primary">Confirmer l'enregistrement</button>
+                </form>
+            </div>
+
+            <div id="success-section" style="display: none;">
+                <h1>✓ Enregistrement réussi !</h1>
+                <div class="success-message">
+                    Votre compte a été créé avec succès. Utilisez votre lien personnel pour vous connecter.
+                </div>
+                <p style="color: var(--text-muted); text-align: center; margin-top: 20px;">
+                    Conservez bien votre lien d'accès, vous en aurez besoin à chaque connexion.
+                </p>
+            </div>
+
+            <div id="error-section" style="display: none;">
+                <h1>Erreur</h1>
+                <div class="error-message" id="error-text"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/database.js"></script>
+    <script>
+        // Attendre que le DOM soit chargé
+        document.addEventListener('DOMContentLoaded', function() {
+            const db = new Database();
+            const urlParams = new URLSearchParams(window.location.search);
+            const token = urlParams.get('token');
+
+            console.log('Token reçu:', token);
+
+            const loadingSection = document.getElementById('loading-section');
+            const loginSection = document.getElementById('login-section');
+            const registerSection = document.getElementById('register-section');
+            const successSection = document.getElementById('success-section');
+            const errorSection = document.getElementById('error-section');
+
+            // Définir les fonctions d'abord
+            function showLoginPage(result) {
+                loadingSection.style.display = 'none';
+                loginSection.style.display = 'block';
+
+                document.getElementById('login-company-name').textContent = result.entreprise.name;
+                document.getElementById('login-employee-name').textContent = `${result.employee.firstname} ${result.employee.lastname}`;
+            }
+
+            function loadEmployeeInfo(result) {
+                loadingSection.style.display = 'none';
+                registerSection.style.display = 'block';
+
+                document.getElementById('company-name').textContent = result.entreprise.name;
+                document.getElementById('employee-firstname').textContent = result.employee.firstname;
+                document.getElementById('employee-lastname').textContent = result.employee.lastname;
+                document.getElementById('employee-phone').textContent = result.employee.phone;
+                document.getElementById('employee-license').textContent = result.employee.hasLicense ? 'Oui' : 'Non';
+            }
+
+            function showError(message) {
+                loadingSection.style.display = 'none';
+                errorSection.style.display = 'block';
+                document.getElementById('error-text').textContent = message;
+            }
+
+            // Vérifier le token
+            if (!token) {
+                showError('Lien invalide. Aucun token fourni.');
+            } else {
+                try {
+                    const result = db.getEmployeeByToken(token);
+                    console.log('Résultat getEmployeeByToken:', result);
+                    
+                    if (!result) {
+                        showError('Token invalide ou expiré.');
+                    } else if (result.employee.registered) {
+                        // Si déjà enregistré, afficher la page de connexion
+                        showLoginPage(result);
+                    } else {
+                        // Si pas encore enregistré, afficher le formulaire d'enregistrement
+                        loadEmployeeInfo(result);
+                    }
+                } catch (error) {
+                    console.error('Erreur:', error);
+                    showError('Erreur lors du chargement: ' + error.message);
+                }
+            }
+
+            // Gérer la connexion employé
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const password = document.getElementById('login-password').value;
+                const errorDiv = document.getElementById('login-error');
+                const result = db.getEmployeeByToken(token);
+
+                errorDiv.style.display = 'none';
+
+                if (!result) {
+                    errorDiv.textContent = 'Erreur de connexion.';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+
+                if (result.employee.password !== password) {
+                    errorDiv.textContent = 'Mot de passe incorrect.';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+
+                // Connexion réussie - sauvegarder la session
+                sessionStorage.setItem('employeeToken', token);
+                sessionStorage.setItem('employeeId', result.employee.id);
+                sessionStorage.setItem('entrepriseId', result.entreprise.id);
+                
+                // Rediriger vers le dashboard employé (à créer)
+                alert('Connexion réussie ! Redirection vers votre espace employé...');
+                // TODO: Créer une page dashboard employé
+                window.location.href = 'employee-dashboard.html';
+            });
+
+            // Gérer l'enregistrement
+            document.getElementById('register-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const password = document.getElementById('password').value;
+                const confirmPassword = document.getElementById('confirm-password').value;
+                const errorDiv = document.getElementById('register-error');
+
+                errorDiv.style.display = 'none';
+
+                if (password !== confirmPassword) {
+                    errorDiv.textContent = 'Les mots de passe ne correspondent pas.';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+
+                if (password.length < 4) {
+                    errorDiv.textContent = 'Le mot de passe doit contenir au moins 4 caractères.';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+
+                const success = db.registerEmployee(token, password);
+
+                if (success) {
+                    registerSection.style.display = 'none';
+                    successSection.style.display = 'block';
+                    
+                    // Après 3 secondes, afficher la page de connexion
+                    setTimeout(() => {
+                        successSection.style.display = 'none';
+                        const result = db.getEmployeeByToken(token);
+                        showLoginPage(result);
+                    }, 3000);
+                } else {
+                    errorDiv.textContent = 'Erreur lors de l\'enregistrement. Veuillez réessayer.';
+                    errorDiv.style.display = 'block';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
